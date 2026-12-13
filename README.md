@@ -6,7 +6,7 @@
 
 This project predicts whether a bank customer is likely to leave, with the aim of helping prioritize customer-retention efforts. **The Sprint 12 version extends the Sprint 10 project** by systematically testing feature-engineering and preprocessing alternatives, comparing class-balancing methods, and recording model selection across multiple prepared datasets.
 
-**Goal:** exceed a held-out test **F1-score of 0.59**. Precision, recall, accuracy and ROC-AUC provide additional context. This is an educational model evaluation, not a deployed retention system.
+**Goal:** exceed a held-out test **F1-score of 0.59**. Accuracy and ROC-AUC provide additional context; the confusion matrix supports interpretation of classification errors. This is an educational model evaluation, not a deployed retention system.
 
 ## Dataset
 
@@ -31,6 +31,8 @@ The file is committed at [`datasets/Churn.csv`](datasets/Churn.csv).
 | Model selection | Compare Logistic Regression and Random Forest configurations, selecting the highest validation F1-score. |
 | Feature selection | Not repeated in this version; no improvement is claimed from feature removal. |
 
+Evaluation tables report accuracy, F1-score and ROC-AUC consistently throughout the experiments and final test. F1-score is the primary selection metric and captures the balance between precision and recall without reporting them separately.
+
 The notebook intentionally explores multiple configurations; it is an experimental comparison rather than a single production preprocessing pipeline.
 
 ## Methodology
@@ -40,15 +42,15 @@ The notebook intentionally explores multiple configurations; it is an experiment
 3. Split with stratification and `random_state=67`: **60% training**, **20% validation**, **20% test**.
 4. Impute `tenure` from the training-set median; develop baseline, polynomial, encoding and scaled variants.
 5. Apply resampling only to training datasets; compare these with original and class-weighted alternatives.
-6. Evaluate Logistic Regression and Random Forest by F1-score on the validation set; use precision, recall and ROC-AUC as supporting metrics.
+6. Evaluate Logistic Regression and Random Forest by F1-score on the validation set; use accuracy and ROC-AUC as supporting metrics.
 7. Evaluate the selected configuration once on the held-out test set.
 
 ## Best validation results — Sprint 12
 
-| Model | Best feature configuration | F1-score | ROC-AUC |
-|---|---|---:|---:|
-| Logistic Regression | Polynomial features, OHE, products as categorical, scaling, balanced class weights (`C=0.01`) | 0.574 | 0.831 |
-| **Random Forest** | Original features, OHE, products as categorical, scaling, balanced class weights | **0.635** | **0.849** |
+| Model | Best feature configuration | Accuracy | F1-score | ROC-AUC |
+|---|---|---:|---:|---:|
+| Logistic Regression | Polynomial features, OHE, products as categorical, scaling, balanced class weights (`C=0.01`) | 0.773 | 0.574 | 0.831 |
+| **Random Forest** | Original features, OHE, products as categorical, scaling, balanced class weights | **0.851** | **0.635** | **0.849** |
 
 The selected Random Forest uses:
 
@@ -69,8 +71,6 @@ Its exact input variant is `X_train_b_ohe_cf_nop_scal` (13 features). This is a 
 | Metric | Result |
 |---|---:|
 | Accuracy | 0.852 |
-| Precision | 0.640 |
-| Recall | 0.627 |
 | **F1-score** | **0.634** |
 | ROC-AUC | 0.868 |
 
@@ -81,7 +81,7 @@ Its exact input variant is `X_train_b_ohe_cf_nop_scal` (13 features). This is a 
 | Actually stayed | 1,448 | 144 |
 | Actually left | 152 | 256 |
 
-The model identified **256 out of 408** churned customers and missed **152**. The test **F1-score of 0.634 exceeds the 0.59 objective**. These figures are taken from the committed notebook outputs; they are not independently reproduced execution results or a guarantee of future performance.
+The model identified **256 out of 408** churned customers (62.7%) and missed **152**. Of the 400 customers flagged as potential churn cases, 256 (64.0%) actually left. These percentages are derived from the confusion matrix, not separately calculated metrics in the current notebook. The test **F1-score of 0.634 exceeds the 0.59 objective**. These figures are taken from the committed notebook outputs; they are not independently reproduced execution results or a guarantee of future performance.
 
 ## Interpretation
 
